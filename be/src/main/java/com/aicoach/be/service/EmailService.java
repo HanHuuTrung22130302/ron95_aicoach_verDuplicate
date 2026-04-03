@@ -67,7 +67,13 @@ public class EmailService {
         try {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to send password reset email");
+                String responseBody = response.body();
+                String message = "Failed to send password reset email: " + response.statusCode();
+                if (responseBody != null && !responseBody.isBlank()) {
+                    message = message + " " + responseBody;
+                }
+
+                throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, message);
             }
         } catch (ApiException exception) {
             throw exception;
@@ -75,7 +81,7 @@ public class EmailService {
             if (exception instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
-            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to send password reset email");
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to send password reset email: " + exception.getMessage());
         }
     }
 

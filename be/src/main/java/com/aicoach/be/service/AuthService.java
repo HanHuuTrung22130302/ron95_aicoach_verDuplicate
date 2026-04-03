@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.aicoach.be.dto.auth.AuthUserResponse;
+import com.aicoach.be.dto.auth.ChangePasswordRequest;
 import com.aicoach.be.dto.auth.ForgotPasswordRequest;
 import com.aicoach.be.dto.auth.ForgotPasswordResponse;
 import com.aicoach.be.dto.auth.ResetPasswordRequest;
@@ -120,6 +121,20 @@ public class AuthService {
 
         resetToken.setUsedAt(Instant.now());
         passwordResetTokenRepository.save(resetToken);
+    }
+
+    @Transactional
+    public void changePassword(ChangePasswordRequest request) {
+        String normalizedEmail = request.email().trim().toLowerCase();
+        User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
+                .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
+
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
+            throw new UnauthorizedException("Current password is incorrect");
+        }
+
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
     }
 
     private String generateOtp() {

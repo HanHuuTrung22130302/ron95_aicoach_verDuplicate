@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import '../styles/Dashboard.css'
 import '../styles/Profile.css'
@@ -7,6 +7,15 @@ function Profile() {
   const navigate = useNavigate()
 
   const user = JSON.parse(localStorage.getItem('user') || '{}')
+  const sessionEmail = user.email?.trim() || ''
+  const [changePasswordValues, setChangePasswordValues] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  })
+  const [changePasswordError, setChangePasswordError] = useState('')
+  const [changePasswordMessage, setChangePasswordMessage] = useState('')
+  const [changePasswordLoading, setChangePasswordLoading] = useState(false)
 
   const profile = useMemo(
     () => ({
@@ -20,6 +29,95 @@ function Profile() {
     }),
     [user.email, user.fullName]
   )
+
+  const passwordRule = /^(?=.*[A-Z])(?=.*\d).{8,}$/
+
+  const changePasswordErrors = useMemo(() => {
+    const errors = {}
+
+    if (!changePasswordValues.currentPassword) {
+      errors.currentPassword = 'Please enter your current password.'
+    }
+
+    if (!changePasswordValues.newPassword) {
+      errors.newPassword = 'Please enter a new password.'
+    } else if (!passwordRule.test(changePasswordValues.newPassword)) {
+      errors.newPassword = 'Password must include at least 8 chars, 1 uppercase and 1 number.'
+    }
+
+    if (!changePasswordValues.confirmPassword) {
+      errors.confirmPassword = 'Please confirm your new password.'
+    } else if (changePasswordValues.confirmPassword !== changePasswordValues.newPassword) {
+      errors.confirmPassword = 'Passwords do not match.'
+    }
+
+    return errors
+  }, [changePasswordValues])
+
+  const onChangePasswordChange = (event) => {
+    const { name, value } = event.target
+    setChangePasswordError('')
+    setChangePasswordMessage('')
+    setChangePasswordValues((prev) => ({
+      ...prev,
+      [name]: value,
+    }))
+  }
+
+  const handleChangePassword = async (event) => {
+    event.preventDefault()
+
+    if (!sessionEmail) {
+      setChangePasswordError('Please sign in again before changing your password.')
+      return
+    }
+
+    if (Object.keys(changePasswordErrors).length > 0) {
+      return
+    }
+
+    setChangePasswordLoading(true)
+    setChangePasswordError('')
+    setChangePasswordMessage('')
+
+    try {
+      const response = await fetch('/api/v1/auth/change-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: sessionEmail,
+          currentPassword: changePasswordValues.currentPassword,
+          newPassword: changePasswordValues.newPassword,
+        }),
+      })
+
+      const payload = await response.json()
+
+      if (!response.ok) {
+        setChangePasswordError(payload?.message || 'Failed to change password. Please try again.')
+        return
+      }
+
+      setChangePasswordMessage(payload?.message || 'Password has been changed successfully.')
+      setChangePasswordValues({
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: '',
+      })
+    } catch {
+      setChangePasswordError('Cannot connect to backend. Please check server status.')
+    } finally {
+      setChangePasswordLoading(false)
+    }
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem('user')
+    window.location.href = '/auth'
+    navigate('/auth')
+  }
 
   const skillRadar = [
     { label: 'Leadership', value: 88 },
@@ -72,11 +170,7 @@ function Profile() {
           <button
             type="button"
             className="ghost-link"
-            onClick={() => {
-              localStorage.removeItem('user')
-              window.location.href = '/auth'
-              navigate('/auth')
-            }}
+            onClick={handleLogout}
           >
             Logout
           </button>
@@ -124,6 +218,67 @@ function Profile() {
               </div>
             </div>
             <button type="button" className="focus-btn">Edit Profile</button>
+          </article>
+
+          <article className="tile profile-password">
+            <h3>Change Password</h3>
+            <p className="tile-subtitle">Update your password using your current password.</p>
+
+            <form className="profile-password-form" onSubmit={handleChangePassword}>
+              {changePasswordError ? <p className="field-error">{changePasswordError}</p> : null}
+              {changePasswordMessage ? <p className="field-helper profile-success">{changePasswordMessage}</p> : null}
+
+              <label htmlFor="current-password">Current Password</label>
+              <input
+                id="current-password"
+                name="currentPassword"
+                type="password"
+                value={changePasswordValues.currentPassword}
+                onChange={onChangePasswordChange}
+                placeholder="Enter current password"
+                autoComplete="current-password"
+                aria-invalid={Boolean(changePasswordErrors.currentPassword)}
+              />
+              {changePasswordErrors.currentPassword ? (
+                <p className="field-error">{changePasswordErrors.currentPassword}</p>
+              ) : null}
+
+              <label htmlFor="new-password">New Password</label>
+              <input
+                id="new-password"
+                name="newPassword"
+                type="password"
+                value={changePasswordValues.newPassword}
+                onChange={onChangePasswordChange}
+                placeholder="Enter new password"
+                autoComplete="new-password"
+                aria-invalid={Boolean(changePasswordErrors.newPassword)}
+              />
+              {changePasswordErrors.newPassword ? (
+                <p className="field-error">{changePasswordErrors.newPassword}</p>
+              ) : (
+                <p className="field-helper">At least 8 characters, 1 uppercase letter, and 1 number.</p>
+              )}
+
+              <label htmlFor="confirm-password">Confirm New Password</label>
+              <input
+                id="confirm-password"
+                name="confirmPassword"
+                type="password"
+                value={changePasswordValues.confirmPassword}
+                onChange={onChangePasswordChange}
+                placeholder="Repeat new password"
+                autoComplete="new-password"
+                aria-invalid={Boolean(changePasswordErrors.confirmPassword)}
+              />
+              {changePasswordErrors.confirmPassword ? (
+                <p className="field-error">{changePasswordErrors.confirmPassword}</p>
+              ) : null}
+
+              <button type="submit" className="focus-btn" disabled={changePasswordLoading}>
+                {changePasswordLoading ? 'Updating...' : 'Update Password'}
+              </button>
+            </form>
           </article>
 
           <article className="tile profile-performance">

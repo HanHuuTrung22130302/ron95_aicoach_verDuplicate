@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.aicoach.be.dto.auth.AuthUserResponse;
+import com.aicoach.be.dto.auth.ChangePasswordRequest;
 import com.aicoach.be.dto.auth.ForgotPasswordRequest;
 import com.aicoach.be.dto.auth.ForgotPasswordResponse;
 import com.aicoach.be.dto.auth.ResetPasswordRequest;
@@ -54,5 +55,11 @@ public class AuthController {
     public ResponseEntity<ApiResponse<Void>> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         authService.resetPassword(request);
         return ResponseEntity.ok(new ApiResponse<>("Password has been reset successfully", null));
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<ApiResponse<Void>> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        authService.changePassword(request);
+        return ResponseEntity.ok(new ApiResponse<>("Password has been changed successfully", null));
     }
 }

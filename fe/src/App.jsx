@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCircleCheck } from '@fortawesome/free-solid-svg-icons'
 import './App.css'
 
 const SIGN_IN = 'signin'
@@ -6,6 +8,10 @@ const SIGN_UP = 'signup'
 
 function App() {
   const [mode, setMode] = useState(SIGN_IN)
+  const [loading, setLoading] = useState(false)
+  const [showSignInSuccessToast, setShowSignInSuccessToast] = useState(false)
+  const [serverMessage, setServerMessage] = useState('')
+  const [serverError, setServerError] = useState('')
   const [signInValues, setSignInValues] = useState({
     email: '',
     password: '',
@@ -69,6 +75,8 @@ function App() {
   }, [signUpValues])
 
   const onSignInChange = (event) => {
+    setServerError('')
+    setServerMessage('')
     const { name, type, checked, value } = event.target
     setSignInValues((prev) => ({
       ...prev,
@@ -77,6 +85,8 @@ function App() {
   }
 
   const onSignUpChange = (event) => {
+    setServerError('')
+    setServerMessage('')
     const { name, type, checked, value } = event.target
     setSignUpValues((prev) => ({
       ...prev,
@@ -84,26 +94,108 @@ function App() {
     }))
   }
 
-  const onSignInSubmit = (event) => {
+  const onSignInSubmit = async (event) => {
     event.preventDefault()
     if (Object.keys(signInErrors).length > 0) {
       return
     }
 
-    console.log('Sign in payload', signInValues)
+    setLoading(true)
+    setServerError('')
+    setServerMessage('')
+
+    try {
+      const response = await fetch('/api/v1/auth/sign-in', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: signInValues.email,
+          password: signInValues.password,
+        }),
+      })
+
+      const payload = await response.json()
+
+      if (!response.ok) {
+        setServerError(payload?.message || 'Sign in failed. Please try again.')
+        return
+      }
+
+      setServerMessage(payload?.message || 'Sign in successful.')
+      setShowSignInSuccessToast(true)
+    } catch {
+      setServerError('Cannot connect to backend. Please check server status.')
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const onSignUpSubmit = (event) => {
+  useEffect(() => {
+    if (!showSignInSuccessToast) {
+      return undefined
+    }
+
+    const timer = window.setTimeout(() => {
+      setShowSignInSuccessToast(false)
+    }, 3200)
+
+    return () => window.clearTimeout(timer)
+  }, [showSignInSuccessToast])
+
+  const onSignUpSubmit = async (event) => {
     event.preventDefault()
     if (Object.keys(signUpErrors).length > 0) {
       return
     }
 
-    console.log('Sign up payload', signUpValues)
+    setLoading(true)
+    setServerError('')
+    setServerMessage('')
+
+    try {
+      const response = await fetch('/api/v1/auth/sign-up', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          fullName: signUpValues.fullName,
+          email: signUpValues.email,
+          password: signUpValues.password,
+        }),
+      })
+
+      const payload = await response.json()
+
+      if (!response.ok) {
+        setServerError(payload?.message || 'Sign up failed. Please try again.')
+        return
+      }
+
+      setServerMessage(payload?.message || 'Account created successfully.')
+      setMode(SIGN_IN)
+      setSignInValues((prev) => ({
+        ...prev,
+        email: signUpValues.email,
+      }))
+    } catch {
+      setServerError('Cannot connect to backend. Please check server status.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
     <main className="auth-shell">
+      {showSignInSuccessToast ? (
+        <aside className="signin-success-toast" role="status" aria-live="polite">
+          <FontAwesomeIcon icon={faCircleCheck} aria-hidden="true" />
+          <span>Dang nhap thanh cong</span>
+        </aside>
+      ) : null}
+
       <section className="auth-brand">
         <p className="eyebrow">AI Coach Vision</p>
         <h1>Build your skill momentum every day</h1>
@@ -134,6 +226,9 @@ function App() {
         {mode === SIGN_IN ? (
           <form className="auth-form" onSubmit={onSignInSubmit} noValidate>
             <h2>Welcome back</h2>
+
+            {serverError ? <p className="field-error">{serverError}</p> : null}
+            {serverMessage ? <p className="field-helper">{serverMessage}</p> : null}
 
             <label htmlFor="signin-email">Email Address</label>
             <input
@@ -181,8 +276,8 @@ function App() {
               <a href="#">Forgot password?</a>
             </div>
 
-            <button type="submit" className="primary-btn">
-              Sign In
+            <button type="submit" className="primary-btn" disabled={loading}>
+              {loading ? 'Signing in...' : 'Sign In'}
             </button>
 
             <p className="switch-copy">
@@ -199,6 +294,9 @@ function App() {
         ) : (
           <form className="auth-form" onSubmit={onSignUpSubmit} noValidate>
             <h2>Create your account</h2>
+
+            {serverError ? <p className="field-error">{serverError}</p> : null}
+            {serverMessage ? <p className="field-helper">{serverMessage}</p> : null}
 
             <label htmlFor="signup-fullName">Full Name</label>
             <input
@@ -278,8 +376,8 @@ function App() {
               <p className="field-error">{signUpErrors.agree}</p>
             ) : null}
 
-            <button type="submit" className="primary-btn">
-              Create Account
+            <button type="submit" className="primary-btn" disabled={loading}>
+              {loading ? 'Creating account...' : 'Create Account'}
             </button>
 
             <p className="switch-copy">

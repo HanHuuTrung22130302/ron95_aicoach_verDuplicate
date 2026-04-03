@@ -179,6 +179,18 @@
   accent-color: #0056d2;
 }
 
+.captcha-block {
+  margin-top: 6px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 78px;
+}
+
+.captcha-widget {
+  display: inline-block;
+}
+
 .primary-btn {
   margin-top: 10px;
   border: 0;
@@ -249,5 +261,24 @@
     right: 14px;
     left: 14px;
     justify-content: center;
+  }
+
+  .captcha-block {
+    min-height: 72px;
+  }
+}
+
+@media (max-width: 420px) {
+  .auth-card {
+    padding: 14px;
+  }
+
+  .captcha-block {
+    overflow: hidden;
+  }
+
+  .captcha-widget {
+    transform: scale(0.94);
+    transform-origin: 0 0;
   }
 }

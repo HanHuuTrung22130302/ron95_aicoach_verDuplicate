@@ -1,17 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCircleCheck } from '@fortawesome/free-solid-svg-icons'
+import ReCAPTCHA from 'react-google-recaptcha'
 import '../styles/Auth.css'
 
 const SIGN_IN = 'signin'
 const SIGN_UP = 'signup'
+const RECAPTCHA_SITE_KEY =
+  import.meta.env.VITE_RECAPTCHA_SITE_KEY || '6LfEO6QsAAAAAAsj0JHkIxydhIMxldXLIjF-OvPV'
 
 function AuthPage({ onSignInSuccess }) {
+  const recaptchaRef = useRef(null)
   const [mode, setMode] = useState(SIGN_IN)
   const [loading, setLoading] = useState(false)
   const [showSignInSuccessToast, setShowSignInSuccessToast] = useState(false)
   const [serverMessage, setServerMessage] = useState('')
   const [serverError, setServerError] = useState('')
+  const [captchaToken, setCaptchaToken] = useState('')
   const [signInValues, setSignInValues] = useState({
     email: '',
     password: '',
@@ -74,6 +79,15 @@ function AuthPage({ onSignInSuccess }) {
     return errors
   }, [signUpValues])
 
+  const resetCaptcha = useCallback(() => {
+    setCaptchaToken('')
+    recaptchaRef.current?.reset()
+  }, [])
+
+  const handleCaptchaChange = useCallback((token) => {
+    setCaptchaToken(token || '')
+  }, [])
+
   const onSignInChange = (event) => {
     setServerError('')
     setServerMessage('')
@@ -99,6 +113,10 @@ function AuthPage({ onSignInSuccess }) {
     if (Object.keys(signInErrors).length > 0) {
       return
     }
+    if (!captchaToken) {
+      setServerError('Please complete the captcha verification.')
+      return
+    }
 
     setLoading(true)
     setServerError('')
@@ -120,11 +138,13 @@ function AuthPage({ onSignInSuccess }) {
 
       if (!response.ok) {
         setServerError(payload?.message || 'Sign in failed. Please try again.')
+        resetCaptcha()
         return
       }
 
       setServerMessage(payload?.message || 'Sign in successful.')
       setShowSignInSuccessToast(true)
+      resetCaptcha()
 
       if (onSignInSuccess) {
         setTimeout(() => {
@@ -150,9 +170,19 @@ function AuthPage({ onSignInSuccess }) {
     return () => window.clearTimeout(timer)
   }, [showSignInSuccessToast])
 
+  useEffect(() => {
+    setServerError('')
+    setServerMessage('')
+    resetCaptcha()
+  }, [mode])
+
   const onSignUpSubmit = async (event) => {
     event.preventDefault()
     if (Object.keys(signUpErrors).length > 0) {
+      return
+    }
+    if (!captchaToken) {
+      setServerError('Please complete the captcha verification.')
       return
     }
 
@@ -177,10 +207,12 @@ function AuthPage({ onSignInSuccess }) {
 
       if (!response.ok) {
         setServerError(payload?.message || 'Sign up failed. Please try again.')
+        resetCaptcha()
         return
       }
 
       setServerMessage(payload?.message || 'Account created successfully.')
+      resetCaptcha()
       setMode(SIGN_IN)
       setSignInValues((prev) => ({
         ...prev,
@@ -279,7 +311,20 @@ function AuthPage({ onSignInSuccess }) {
               <a href="#">Forgot password?</a>
             </div>
 
-            <button type="submit" className="primary-btn" disabled={loading}>
+            <div className="captcha-block">
+              <ReCAPTCHA
+                key={`signin-${mode}`}
+                ref={recaptchaRef}
+                sitekey={RECAPTCHA_SITE_KEY}
+                onChange={handleCaptchaChange}
+                onExpired={resetCaptcha}
+                onErrored={resetCaptcha}
+                hl="en"
+                className="captcha-widget"
+              />
+            </div>
+
+            <button type="submit" className="primary-btn" disabled={loading || !captchaToken}>
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
 
@@ -369,7 +414,20 @@ function AuthPage({ onSignInSuccess }) {
             </label>
             {signUpErrors.agree ? <p className="field-error">{signUpErrors.agree}</p> : null}
 
-            <button type="submit" className="primary-btn" disabled={loading}>
+            <div className="captcha-block">
+              <ReCAPTCHA
+                key={`signup-${mode}`}
+                ref={recaptchaRef}
+                sitekey={RECAPTCHA_SITE_KEY}
+                onChange={handleCaptchaChange}
+                onExpired={resetCaptcha}
+                onErrored={resetCaptcha}
+                hl="en"
+                className="captcha-widget"
+              />
+            </div>
+
+            <button type="submit" className="primary-btn" disabled={loading || !captchaToken}>
               {loading ? 'Creating account...' : 'Create Account'}
             </button>
 

@@ -6,7 +6,9 @@ public record AuthUserResponse(
         Integer id,
         String fullName,
         String email,
-        Instant createdAt
+        Instant createdAt,
+        String accessToken,
+        Instant sessionExpiresAt
         ) {
 
 }

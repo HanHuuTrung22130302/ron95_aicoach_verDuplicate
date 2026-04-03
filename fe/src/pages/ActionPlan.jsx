@@ -135,6 +135,7 @@ function ActionPlan() {
         <footer className="sidebar-footer">
           <button type="button" className="ghost-link" onClick={() => {
             localStorage.removeItem('user')
+            window.location.href = '/auth'
             navigate('/auth')
           }}>Logout</button>
           <p>The Sanctuary (c) 2026</p>

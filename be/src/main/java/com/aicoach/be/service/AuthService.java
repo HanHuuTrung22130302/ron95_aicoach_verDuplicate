@@ -33,16 +33,19 @@ public class AuthService {
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final JwtService jwtService;
 
     public AuthService(
             UserRepository userRepository,
             PasswordResetTokenRepository passwordResetTokenRepository,
             PasswordEncoder passwordEncoder,
-            EmailService emailService) {
+            EmailService emailService,
+            JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
+        this.jwtService = jwtService;
     }
 
     @Transactional
@@ -60,7 +63,7 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(request.password()));
 
         User savedUser = userRepository.save(user);
-        return new AuthUserResponse(savedUser.getId(), savedUser.getFullName(), savedUser.getEmail(), savedUser.getCreatedAt());
+        return new AuthUserResponse(savedUser.getId(), savedUser.getFullName(), savedUser.getEmail(), savedUser.getCreatedAt(), null, null);
     }
 
     @Transactional(readOnly = true)
@@ -72,7 +75,9 @@ public class AuthService {
             throw new UnauthorizedException("Invalid email or password");
         }
 
-        return new AuthUserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getCreatedAt());
+        String accessToken = jwtService.generateAccessToken(user);
+        Instant sessionExpiresAt = jwtService.getExpirationInstant();
+        return new AuthUserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getCreatedAt(), accessToken, sessionExpiresAt);
     }
 
     @Transactional

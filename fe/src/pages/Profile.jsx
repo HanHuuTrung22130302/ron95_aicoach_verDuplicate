@@ -74,6 +74,7 @@ function Profile() {
             className="ghost-link"
             onClick={() => {
               localStorage.removeItem('user')
+              window.location.href = '/auth'
               navigate('/auth')
             }}
           >

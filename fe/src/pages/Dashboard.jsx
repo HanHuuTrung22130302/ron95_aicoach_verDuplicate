@@ -6,6 +6,7 @@ function Dashboard() {
 
   const handleLogout = () => {
     localStorage.removeItem('user')
+    window.location.href = '/auth'
     navigate('/auth')
   }
 

@@ -213,7 +213,7 @@ function AuthPage({ onSignInSuccess }) {
 
       if (onSignInSuccess) {
         setTimeout(() => {
-          onSignInSuccess(payload)
+          onSignInSuccess(payload?.data || null)
         }, 1500)
       }
     } catch {

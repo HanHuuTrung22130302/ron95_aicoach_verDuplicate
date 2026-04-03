@@ -59,7 +59,7 @@ function WebSignUp() {
     setServerError('')
 
     try {
-      const response = await fetch('http://localhost:8080/api/auth/register', {
+      const response = await fetch('http://localhost:8080/api/v1/auth/sign-up', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -78,7 +78,6 @@ function WebSignUp() {
         return
       }
 
-      // Save user and redirect to auth page
       localStorage.setItem('user', JSON.stringify(payload.data))
       navigate('/auth')
     } catch {
@@ -97,19 +96,19 @@ function WebSignUp() {
             <p>Start your personal coaching journey today</p>
             <div className="features-list">
               <div className="feature">
-                <span className="feature-icon">✓</span>
+                <span className="feature-icon">?</span>
                 <span>Personalized AI coaching</span>
               </div>
               <div className="feature">
-                <span className="feature-icon">✓</span>
+                <span className="feature-icon">?</span>
                 <span>SMART goal framework</span>
               </div>
               <div className="feature">
-                <span className="feature-icon">✓</span>
+                <span className="feature-icon">?</span>
                 <span>Progress tracking</span>
               </div>
               <div className="feature">
-                <span className="feature-icon">✓</span>
+                <span className="feature-icon">?</span>
                 <span>Daily focus rituals</span>
               </div>
             </div>
@@ -131,9 +130,7 @@ function WebSignUp() {
                 placeholder="Your full name"
                 aria-invalid={Boolean(errors.fullName)}
               />
-              {errors.fullName && (
-                <p className="field-error">{errors.fullName}</p>
-              )}
+              {errors.fullName && <p className="field-error">{errors.fullName}</p>}
             </div>
 
             <div className="form-group">
@@ -191,8 +188,7 @@ function WebSignUp() {
             </button>
 
             <p className="signin-link">
-              Already have an account?{' '}
-              <Link to="/auth">Sign in here</Link>
+              Already have an account? <Link to="/auth">Sign in here</Link>
             </p>
           </form>
         </div>

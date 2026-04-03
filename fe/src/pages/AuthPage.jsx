@@ -105,7 +105,7 @@ function AuthPage({ onSignInSuccess }) {
     setServerMessage('')
 
     try {
-      const response = await fetch('http://localhost:8080/api/auth/login', {
+      const response = await fetch('http://localhost:8080/api/v1/auth/sign-in', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -125,8 +125,7 @@ function AuthPage({ onSignInSuccess }) {
 
       setServerMessage(payload?.message || 'Sign in successful.')
       setShowSignInSuccessToast(true)
-      
-      // Call parent callback on success
+
       if (onSignInSuccess) {
         setTimeout(() => {
           onSignInSuccess(payload)
@@ -162,7 +161,7 @@ function AuthPage({ onSignInSuccess }) {
     setServerMessage('')
 
     try {
-      const response = await fetch('http://localhost:8080/api/auth/register', {
+      const response = await fetch('http://localhost:8080/api/v1/auth/sign-up', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -207,8 +206,7 @@ function AuthPage({ onSignInSuccess }) {
         <p className="eyebrow">AI Coach Vision</p>
         <h1>Build your skill momentum every day</h1>
         <p className="brand-copy">
-          Personalized coaching, focus rituals, and progress loops in one calm
-          space.
+          Personalized coaching, focus rituals, and progress loops in one calm space.
         </p>
       </section>
 
@@ -248,9 +246,7 @@ function AuthPage({ onSignInSuccess }) {
               autoComplete="email"
               aria-invalid={Boolean(signInErrors.email)}
             />
-            {signInErrors.email ? (
-              <p className="field-error">{signInErrors.email}</p>
-            ) : null}
+            {signInErrors.email ? <p className="field-error">{signInErrors.email}</p> : null}
 
             <label htmlFor="signin-password">Password</label>
             <input
@@ -289,11 +285,7 @@ function AuthPage({ onSignInSuccess }) {
 
             <p className="switch-copy">
               Don&apos;t have an account?{' '}
-              <button
-                className="inline-switch"
-                type="button"
-                onClick={() => setMode(SIGN_UP)}
-              >
+              <button className="inline-switch" type="button" onClick={() => setMode(SIGN_UP)}>
                 Create one
               </button>
             </p>
@@ -316,9 +308,7 @@ function AuthPage({ onSignInSuccess }) {
               autoComplete="name"
               aria-invalid={Boolean(signUpErrors.fullName)}
             />
-            {signUpErrors.fullName ? (
-              <p className="field-error">{signUpErrors.fullName}</p>
-            ) : null}
+            {signUpErrors.fullName ? <p className="field-error">{signUpErrors.fullName}</p> : null}
 
             <label htmlFor="signup-email">Email Address</label>
             <input
@@ -331,9 +321,7 @@ function AuthPage({ onSignInSuccess }) {
               autoComplete="email"
               aria-invalid={Boolean(signUpErrors.email)}
             />
-            {signUpErrors.email ? (
-              <p className="field-error">{signUpErrors.email}</p>
-            ) : null}
+            {signUpErrors.email ? <p className="field-error">{signUpErrors.email}</p> : null}
 
             <label htmlFor="signup-password">Password</label>
             <input
@@ -379,9 +367,7 @@ function AuthPage({ onSignInSuccess }) {
               />
               I agree to the Terms of Service and Privacy Policy
             </label>
-            {signUpErrors.agree ? (
-              <p className="field-error">{signUpErrors.agree}</p>
-            ) : null}
+            {signUpErrors.agree ? <p className="field-error">{signUpErrors.agree}</p> : null}
 
             <button type="submit" className="primary-btn" disabled={loading}>
               {loading ? 'Creating account...' : 'Create Account'}
@@ -389,11 +375,7 @@ function AuthPage({ onSignInSuccess }) {
 
             <p className="switch-copy">
               Already have an account?{' '}
-              <button
-                className="inline-switch"
-                type="button"
-                onClick={() => setMode(SIGN_IN)}
-              >
+              <button className="inline-switch" type="button" onClick={() => setMode(SIGN_IN)}>
                 Sign In
               </button>
             </p>

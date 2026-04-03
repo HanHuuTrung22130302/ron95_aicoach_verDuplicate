@@ -22,7 +22,7 @@ function App() {
       <Routes>
         <Route path="/auth" element={<AuthPage onSignInSuccess={handleAuthSuccess} />} />
         <Route path="/signup" element={<WebSignUp />} />
-        
+
         <Route
           path="/dashboard"
           element={
@@ -31,7 +31,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        
+
         <Route
           path="/smart-goals"
           element={
@@ -40,7 +40,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        
+
         <Route
           path="/action-plan"
           element={
@@ -49,7 +49,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        
+
         <Route path="/" element={<Navigate to="/auth" replace />} />
         <Route path="*" element={<Navigate to="/auth" replace />} />
       </Routes>
@@ -58,3 +58,6 @@ function App() {
 }
 
 export default App
+
+
+

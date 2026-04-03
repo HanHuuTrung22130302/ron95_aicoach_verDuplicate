@@ -60,13 +60,13 @@ function Dashboard() {
               presence today?
             </p>
           </div>
-          <div className="profile-pill" role="status" aria-live="polite">
+          <button type="button" className="profile-pill" onClick={() => navigate('/profile')} title="Go to profile">
             <span className="avatar-dot" aria-hidden="true" />
             <div>
               <strong>{displayName}</strong>
               <p>Premium Member</p>
             </div>
-          </div>
+          </button>
         </header>
 
         <section className="insight-panel" aria-label="AI readiness overview">

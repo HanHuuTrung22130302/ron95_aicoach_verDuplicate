@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import '../styles/Dashboard.css'
 import '../styles/ActionPlan.css'
 
 function ActionPlan() {
   const navigate = useNavigate()
+  const user = JSON.parse(localStorage.getItem('user') || '{}')
+  const displayName = user.fullName || 'Marcus Sterling'
   const [actionItems, setActionItems] = useState([
     {
       id: 1,
@@ -96,20 +99,67 @@ function ActionPlan() {
   }
 
   return (
-    <main className="action-plan-container">
-      <header className="action-header">
-        <div className="header-top">
-          <button onClick={() => navigate('/dashboard')} className="back-btn">
-            ← Back
-          </button>
-          <h1>Action Plan</h1>
+    <main className="sanctuary-shell">
+      <aside className="sanctuary-sidebar">
+        <div className="brand-mark">
+          <p className="brand-eyebrow">Cognitive Sanctuary</p>
+          <h1>AI Executive Coach</h1>
         </div>
-        <p className="header-subtitle">
-          Break down your goals into actionable tasks and track your progress
-        </p>
-      </header>
 
-      <div className="action-content">
+        <button type="button" className="new-session-btn" onClick={() => navigate('/action-plan')}>
+          + New Growth Session
+        </button>
+
+        <nav className="sanctuary-nav" aria-label="Main navigation">
+          <button type="button" className="nav-link" onClick={() => navigate('/dashboard')}>
+            Dashboard
+          </button>
+          <button type="button" className="nav-link" onClick={() => navigate('/smart-goals')}>
+            SMART Goals
+          </button>
+          <button type="button" className="nav-link is-active">
+            Action Plans
+          </button>
+          <button type="button" className="nav-link" onClick={() => navigate('/profile')}>
+            Profile
+          </button>
+        </nav>
+
+        <div className="coach-status">
+          <h2>Coach Status</h2>
+          <p className="status-tier">Global Tier</p>
+          <p className="status-level">Lvl 4 Mastery</p>
+          <p className="status-next">Next: Level 5 Architect 75%</p>
+        </div>
+
+        <footer className="sidebar-footer">
+          <button type="button" className="ghost-link" onClick={() => {
+            localStorage.removeItem('user')
+            navigate('/auth')
+          }}>Logout</button>
+          <p>The Sanctuary (c) 2026</p>
+        </footer>
+      </aside>
+
+      <section className="sanctuary-main">
+        <header className="main-topbar">
+          <div>
+            <p className="top-kicker">Action Items</p>
+            <h2>Action Plan</h2>
+            <p className="top-copy">
+              Break down your goals into actionable tasks and track your progress
+            </p>
+          </div>
+          <button type="button" className="profile-pill" onClick={() => navigate('/profile')} title="Go to profile">
+            <span className="avatar-dot" aria-hidden="true" />
+            <div>
+              <strong>{displayName}</strong>
+              <p>Premium Member</p>
+            </div>
+          </button>
+        </header>
+
+        <div className="action-content">
         <section className="action-summary">
           <div className="summary-card">
             <div className="summary-stat">
@@ -290,6 +340,7 @@ function ActionPlan() {
           </div>
         </section>
       </div>
+      </section>
     </main>
   )
 }

@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import '../styles/Dashboard.css'
 import '../styles/SMARTGoals.css'
 
 function SMARTGoals() {
   const navigate = useNavigate()
+  const user = JSON.parse(localStorage.getItem('user') || '{}')
+  const displayName = user.fullName || 'Marcus Sterling'
   const [goals, setGoals] = useState([
     {
       id: 1,
@@ -65,20 +68,67 @@ function SMARTGoals() {
   }
 
   return (
-    <main className="smart-goals-container">
-      <header className="smart-header">
-        <div className="header-top">
-          <button onClick={() => navigate('/dashboard')} className="back-btn">
-            ← Back
-          </button>
-          <h1>SMART Goals Framework</h1>
+    <main className="sanctuary-shell">
+      <aside className="sanctuary-sidebar">
+        <div className="brand-mark">
+          <p className="brand-eyebrow">Cognitive Sanctuary</p>
+          <h1>AI Executive Coach</h1>
         </div>
-        <p className="header-subtitle">
-          Create goals that are Specific, Measurable, Achievable, Relevant, and Time-bound
-        </p>
-      </header>
 
-      <div className="smart-content">
+        <button type="button" className="new-session-btn" onClick={() => navigate('/action-plan')}>
+          + New Growth Session
+        </button>
+
+        <nav className="sanctuary-nav" aria-label="Main navigation">
+          <button type="button" className="nav-link" onClick={() => navigate('/dashboard')}>
+            Dashboard
+          </button>
+          <button type="button" className="nav-link is-active">
+            SMART Goals
+          </button>
+          <button type="button" className="nav-link" onClick={() => navigate('/action-plan')}>
+            Action Plans
+          </button>
+          <button type="button" className="nav-link" onClick={() => navigate('/profile')}>
+            Profile
+          </button>
+        </nav>
+
+        <div className="coach-status">
+          <h2>Coach Status</h2>
+          <p className="status-tier">Global Tier</p>
+          <p className="status-level">Lvl 4 Mastery</p>
+          <p className="status-next">Next: Level 5 Architect 75%</p>
+        </div>
+
+        <footer className="sidebar-footer">
+          <button type="button" className="ghost-link" onClick={() => {
+            localStorage.removeItem('user')
+            navigate('/auth')
+          }}>Logout</button>
+          <p>The Sanctuary (c) 2026</p>
+        </footer>
+      </aside>
+
+      <section className="sanctuary-main">
+        <header className="main-topbar">
+          <div>
+            <p className="top-kicker">Goal Framework</p>
+            <h2>SMART Goals</h2>
+            <p className="top-copy">
+              Create goals that are Specific, Measurable, Achievable, Relevant, and Time-bound
+            </p>
+          </div>
+          <button type="button" className="profile-pill" onClick={() => navigate('/profile')} title="Go to profile">
+            <span className="avatar-dot" aria-hidden="true" />
+            <div>
+              <strong>{displayName}</strong>
+              <p>Premium Member</p>
+            </div>
+          </button>
+        </header>
+
+        <div className="smart-content">
         <section className="smart-explanation">
           <div className="smart-card">
             <h3>S - Specific</h3>
@@ -247,6 +297,7 @@ function SMARTGoals() {
           </div>
         </section>
       </div>
+      </section>
     </main>
   )
 }

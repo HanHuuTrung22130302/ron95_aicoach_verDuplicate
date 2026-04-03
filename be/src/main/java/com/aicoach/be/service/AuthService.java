@@ -1,26 +1,48 @@
 package com.aicoach.be.service;
 
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Optional;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.aicoach.be.dto.auth.AuthUserResponse;
+import com.aicoach.be.dto.auth.ForgotPasswordRequest;
+import com.aicoach.be.dto.auth.ForgotPasswordResponse;
+import com.aicoach.be.dto.auth.ResetPasswordRequest;
 import com.aicoach.be.dto.auth.SignInRequest;
 import com.aicoach.be.dto.auth.SignUpRequest;
+import com.aicoach.be.exception.BadRequestException;
 import com.aicoach.be.exception.ConflictException;
 import com.aicoach.be.exception.UnauthorizedException;
+import com.aicoach.be.model.PasswordResetToken;
 import com.aicoach.be.model.User;
+import com.aicoach.be.repository.PasswordResetTokenRepository;
 import com.aicoach.be.repository.UserRepository;
 
 @Service
 public class AuthService {
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final long RESET_TOKEN_TTL_MINUTES = 10;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    private final UserRepository userRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
+
+    public AuthService(
+            UserRepository userRepository,
+            PasswordResetTokenRepository passwordResetTokenRepository,
+            PasswordEncoder passwordEncoder,
+            EmailService emailService) {
         this.userRepository = userRepository;
+        this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -51,5 +73,52 @@ public class AuthService {
         }
 
         return new AuthUserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getCreatedAt());
+    }
+
+    @Transactional
+    public ForgotPasswordResponse forgotPassword(ForgotPasswordRequest request) {
+        String normalizedEmail = request.email().trim().toLowerCase();
+        Optional<User> userOptional = userRepository.findByEmailIgnoreCase(normalizedEmail);
+        if (userOptional.isEmpty()) {
+            return new ForgotPasswordResponse(
+                    "If this email exists, an OTP has been sent.",
+                    null);
+        }
+
+        User user = userOptional.get();
+        passwordResetTokenRepository.deleteByUserId(user.getId());
+
+        PasswordResetToken resetToken = new PasswordResetToken();
+        resetToken.setUser(user);
+        resetToken.setToken(generateOtp());
+        resetToken.setExpiresAt(Instant.now().plus(RESET_TOKEN_TTL_MINUTES, ChronoUnit.MINUTES));
+
+        PasswordResetToken savedToken = passwordResetTokenRepository.save(resetToken);
+        emailService.sendPasswordResetEmail(user, savedToken.getToken());
+        return new ForgotPasswordResponse(
+                "If this email exists, an OTP has been sent.",
+                savedToken.getExpiresAt());
+    }
+
+    @Transactional
+    public void resetPassword(ResetPasswordRequest request) {
+        PasswordResetToken resetToken = passwordResetTokenRepository.findByTokenAndUsedAtIsNull(request.token().trim())
+                .orElseThrow(() -> new BadRequestException("Invalid or expired OTP"));
+
+        if (resetToken.getExpiresAt().isBefore(Instant.now())) {
+            throw new BadRequestException("OTP has expired");
+        }
+
+        User user = resetToken.getUser();
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+
+        resetToken.setUsedAt(Instant.now());
+        passwordResetTokenRepository.save(resetToken);
+    }
+
+    private String generateOtp() {
+        int otpNumber = SECURE_RANDOM.nextInt(900000) + 100000;
+        return String.valueOf(otpNumber);
     }
 }

@@ -92,6 +92,19 @@ CREATE TABLE IF NOT EXISTS ai_generation_logs (
     CONSTRAINT fk_ai_generation_logs_goal FOREIGN KEY (goal_id) REFERENCES smart_goals(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    token VARCHAR(64) NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    used_at TIMESTAMP NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_password_reset_tokens_token (token),
+    KEY idx_password_reset_tokens_user_id (user_id),
+    KEY idx_password_reset_tokens_expires_at (expires_at),
+    CONSTRAINT fk_password_reset_tokens_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT IGNORE INTO skill_types (name, description, category, sort_order) VALUES
 ('Communication', 'Speaking and writing clearly', 'Core', 1),
 ('Leadership', 'Leading teams and initiatives', 'Core', 2),

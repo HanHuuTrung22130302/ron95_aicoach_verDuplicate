@@ -3,18 +3,19 @@ import AuthPage from './pages/AuthPage'
 import Dashboard from './pages/Dashboard'
 import SMARTGoals from './pages/SMARTGoals'
 import ActionPlan from './pages/ActionPlan'
+import Profile from './pages/Profile'
 import WebSignUp from './pages/WebSignUp'
 import './index.css'
+
+function ProtectedRoute({ children }) {
+  const user = localStorage.getItem('user')
+  return user ? children : <Navigate to="/auth" replace />
+}
 
 function App() {
   const handleAuthSuccess = (userData) => {
     localStorage.setItem('user', JSON.stringify(userData))
     window.location.href = '/dashboard'
-  }
-
-  const ProtectedRoute = ({ children }) => {
-    const user = localStorage.getItem('user')
-    return user ? children : <Navigate to="/auth" replace />
   }
 
   return (
@@ -46,6 +47,15 @@ function App() {
           element={
             <ProtectedRoute>
               <ActionPlan />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
             </ProtectedRoute>
           }
         />

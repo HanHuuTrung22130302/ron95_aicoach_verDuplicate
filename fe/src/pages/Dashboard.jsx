@@ -32,6 +32,9 @@ function Dashboard() {
           <button type="button" className="nav-link" onClick={() => navigate('/action-plan')}>
             Action Plans
           </button>
+          <button type="button" className="nav-link" onClick={() => navigate('/profile')}>
+            Profile
+          </button>
         </nav>
 
         <div className="coach-status">

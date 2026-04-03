@@ -10,71 +10,133 @@ function Dashboard() {
   }
 
   const user = JSON.parse(localStorage.getItem('user') || '{}')
+  const displayName = user.fullName || 'Marcus Sterling'
 
   return (
-    <main className="dashboard-container">
-      <header className="dashboard-header">
-        <div className="header-content">
-          <div>
-            <h1>Welcome back, {user.fullName || 'Coach'}</h1>
-            <p className="header-subtitle">Your AI coaching dashboard</p>
-          </div>
-          <button onClick={handleLogout} className="logout-btn">
-            Logout
+    <main className="sanctuary-shell">
+      <aside className="sanctuary-sidebar">
+        <div className="brand-mark">
+          <p className="brand-eyebrow">Cognitive Sanctuary</p>
+          <h1>AI Executive Coach</h1>
+        </div>
+
+        <button type="button" className="new-session-btn">
+          + New Growth Session
+        </button>
+
+        <nav className="sanctuary-nav" aria-label="Main navigation">
+          <button type="button" className="nav-link is-active">Dashboard</button>
+          <button type="button" className="nav-link" onClick={() => navigate('/smart-goals')}>
+            SMART Goals
           </button>
-        </div>
-      </header>
+          <button type="button" className="nav-link" onClick={() => navigate('/action-plan')}>
+            Action Plans
+          </button>
+        </nav>
 
-      <section className="dashboard-grid">
-        <div className="card quick-stats">
-          <h2>Today's Progress</h2>
-          <div className="stat-row">
-            <div className="stat-item">
-              <span className="stat-label">Skills Practiced</span>
-              <span className="stat-value">3</span>
+        <div className="coach-status">
+          <h2>Coach Status</h2>
+          <p className="status-tier">Global Tier</p>
+          <p className="status-level">Lvl 4 Mastery</p>
+          <p className="status-next">Next: Level 5 Architect 75%</p>
+        </div>
+
+        <footer className="sidebar-footer">
+          <button type="button" className="ghost-link" onClick={handleLogout}>Logout</button>
+          <p>The Sanctuary (c) 2026</p>
+        </footer>
+      </aside>
+
+      <section className="sanctuary-main">
+        <header className="main-topbar">
+          <div>
+            <p className="top-kicker">Peak Performance</p>
+            <h2>Good morning, {displayName}.</h2>
+            <p className="top-copy">
+              Your cognitive focus is trending upward. Ready to optimize your executive
+              presence today?
+            </p>
+          </div>
+          <div className="profile-pill" role="status" aria-live="polite">
+            <span className="avatar-dot" aria-hidden="true" />
+            <div>
+              <strong>{displayName}</strong>
+              <p>Premium Member</p>
             </div>
-            <div className="stat-item">
-              <span className="stat-label">Focus Time</span>
-              <span className="stat-value">45 min</span>
+          </div>
+        </header>
+
+        <section className="insight-panel" aria-label="AI readiness overview">
+          <p className="panel-tag">AI Readiness</p>
+          <h3>Deep Work: System Architecture</h3>
+          <p>
+            Refine the internal communication protocols for the Q3 roadmap.
+            High cognitive-demand session recommended for the next 90 minutes.
+          </p>
+          <button type="button" className="focus-btn">Start Focus Mode</button>
+        </section>
+
+        <section className="dashboard-columns">
+          <article className="tile skill-archetype">
+            <h3>Skill Archetype</h3>
+            <p className="tile-subtitle">Leadership | Empathy | Systems Design</p>
+            <div className="archetype-grid">
+              <div>
+                <span className="chip-label">Primary Trait</span>
+                <strong>Visionary Catalyst</strong>
+              </div>
+              <div>
+                <span className="chip-label">Gap Analysis</span>
+                <strong>Structural Empathy</strong>
+              </div>
             </div>
-          </div>
-        </div>
+          </article>
 
-        <div className="card active-goals">
-          <h2>Active Goals</h2>
-          <ul className="goal-list">
-            <li className="goal-item">
-              <span className="goal-title">Master React Hooks</span>
-              <span className="goal-progress">60%</span>
-            </li>
-            <li className="goal-item">
-              <span className="goal-title">Improve Communication</span>
-              <span className="goal-progress">40%</span>
-            </li>
-            <li className="goal-item">
-              <span className="goal-title">Leadership Skills</span>
-              <span className="goal-progress">25%</span>
-            </li>
-          </ul>
-        </div>
+          <article className="tile active-goals">
+            <div className="tile-head">
+              <h3>Active Goals</h3>
+              <button type="button" className="view-all-btn" onClick={() => navigate('/smart-goals')}>
+                View All
+              </button>
+            </div>
+            <ul className="goal-list">
+              <li className="goal-item">
+                <div>
+                  <span className="goal-domain">Public Speaking</span>
+                  <p>Keynote Mastery Series</p>
+                </div>
+                <span className="goal-progress on-track">82% On Track</span>
+              </li>
+              <li className="goal-item">
+                <div>
+                  <span className="goal-domain">System Design</span>
+                  <p>Scalable Microservices</p>
+                </div>
+                <span className="goal-progress gaining-pace">45% Gaining Pace</span>
+              </li>
+              <li className="goal-item">
+                <div>
+                  <span className="goal-domain">Conflict Resolution</span>
+                  <p>Mediator Frameworks</p>
+                </div>
+                <span className="goal-progress new">12% New</span>
+              </li>
+            </ul>
+          </article>
 
-        <div className="card upcoming-sessions">
-          <h2>Upcoming Sessions</h2>
-          <div className="session-item">
-            <div className="session-time">Today • 2:00 PM</div>
-            <div className="session-title">Weekly Check-in</div>
-            <button className="secondary-btn">Join</button>
-          </div>
-        </div>
-
-        <div className="card quick-actions">
-          <h2>Quick Actions</h2>
-          <div className="action-buttons">
-            <button className="action-btn">Set New Goal</button>
-            <button className="action-btn">Practice Now</button>
-            <button className="action-btn">View Analytics</button>
-          </div>
-        </div>
+          <article className="tile quick-actions">
+            <h3>Action Center</h3>
+            <div className="action-stack">
+              <button type="button" onClick={() => navigate('/action-plan')}>
+                Open Action Plan
+              </button>
+              <button type="button" onClick={() => navigate('/smart-goals')}>
+                Review SMART Goals
+              </button>
+              <button type="button">Run AI Gap Analysis</button>
+            </div>
+          </article>
+        </section>
       </section>
     </main>
   )

@@ -1,120 +1,301 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { useMemo, useState } from 'react'
 import './App.css'
 
+const SIGN_IN = 'signin'
+const SIGN_UP = 'signup'
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [mode, setMode] = useState(SIGN_IN)
+  const [signInValues, setSignInValues] = useState({
+    email: '',
+    password: '',
+    remember: false,
+  })
+  const [signUpValues, setSignUpValues] = useState({
+    fullName: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    agree: false,
+  })
+
+  const signInErrors = useMemo(() => {
+    const errors = {}
+
+    if (!signInValues.email.trim()) {
+      errors.email = 'Please enter your email.'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signInValues.email)) {
+      errors.email = 'Email format is invalid.'
+    }
+
+    if (!signInValues.password) {
+      errors.password = 'Please enter your password.'
+    }
+
+    return errors
+  }, [signInValues])
+
+  const signUpErrors = useMemo(() => {
+    const errors = {}
+    const passwordRule = /^(?=.*[A-Z])(?=.*\d).{8,}$/
+
+    if (!signUpValues.fullName.trim()) {
+      errors.fullName = 'Please enter your full name.'
+    }
+
+    if (!signUpValues.email.trim()) {
+      errors.email = 'Please enter your email.'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signUpValues.email)) {
+      errors.email = 'Email format is invalid.'
+    }
+
+    if (!signUpValues.password) {
+      errors.password = 'Please create a password.'
+    } else if (!passwordRule.test(signUpValues.password)) {
+      errors.password = 'Password does not match required rules.'
+    }
+
+    if (!signUpValues.confirmPassword) {
+      errors.confirmPassword = 'Please confirm your password.'
+    } else if (signUpValues.confirmPassword !== signUpValues.password) {
+      errors.confirmPassword = 'Passwords do not match.'
+    }
+
+    if (!signUpValues.agree) {
+      errors.agree = 'You need to accept Terms and Privacy Policy.'
+    }
+
+    return errors
+  }, [signUpValues])
+
+  const onSignInChange = (event) => {
+    const { name, type, checked, value } = event.target
+    setSignInValues((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }))
+  }
+
+  const onSignUpChange = (event) => {
+    const { name, type, checked, value } = event.target
+    setSignUpValues((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }))
+  }
+
+  const onSignInSubmit = (event) => {
+    event.preventDefault()
+    if (Object.keys(signInErrors).length > 0) {
+      return
+    }
+
+    console.log('Sign in payload', signInValues)
+  }
+
+  const onSignUpSubmit = (event) => {
+    event.preventDefault()
+    if (Object.keys(signUpErrors).length > 0) {
+      return
+    }
+
+    console.log('Sign up payload', signUpValues)
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+    <main className="auth-shell">
+      <section className="auth-brand">
+        <p className="eyebrow">AI Coach Vision</p>
+        <h1>Build your skill momentum every day</h1>
+        <p className="brand-copy">
+          Personalized coaching, focus rituals, and progress loops in one calm
+          space.
+        </p>
       </section>
 
-      <div className="ticks"></div>
+      <section className="auth-card" aria-live="polite">
+        <div className="mode-switch" role="tablist" aria-label="Authentication">
+          <button
+            type="button"
+            className={mode === SIGN_IN ? 'is-active' : ''}
+            onClick={() => setMode(SIGN_IN)}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            className={mode === SIGN_UP ? 'is-active' : ''}
+            onClick={() => setMode(SIGN_UP)}
+          >
+            Create Account
+          </button>
+        </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
+        {mode === SIGN_IN ? (
+          <form className="auth-form" onSubmit={onSignInSubmit} noValidate>
+            <h2>Welcome back</h2>
+
+            <label htmlFor="signin-email">Email Address</label>
+            <input
+              id="signin-email"
+              name="email"
+              type="email"
+              value={signInValues.email}
+              onChange={onSignInChange}
+              placeholder="you@example.com"
+              autoComplete="email"
+              aria-invalid={Boolean(signInErrors.email)}
+            />
+            {signInErrors.email ? (
+              <p className="field-error">{signInErrors.email}</p>
+            ) : null}
+
+            <label htmlFor="signin-password">Password</label>
+            <input
+              id="signin-password"
+              name="password"
+              type="password"
+              value={signInValues.password}
+              onChange={onSignInChange}
+              placeholder="Enter your password"
+              autoComplete="current-password"
+              aria-invalid={Boolean(signInErrors.password)}
+            />
+            {signInErrors.password ? (
+              <p className="field-error">{signInErrors.password}</p>
+            ) : (
+              <p className="field-helper">Use at least 8 characters.</p>
+            )}
+
+            <div className="row-between">
+              <label className="checkbox-label" htmlFor="signin-remember">
+                <input
+                  id="signin-remember"
+                  name="remember"
+                  type="checkbox"
+                  checked={signInValues.remember}
+                  onChange={onSignInChange}
+                />
+                Remember me
+              </label>
+              <a href="#">Forgot password?</a>
+            </div>
+
+            <button type="submit" className="primary-btn">
+              Sign In
+            </button>
+
+            <p className="switch-copy">
+              Don&apos;t have an account?{' '}
+              <button
+                className="inline-switch"
+                type="button"
+                onClick={() => setMode(SIGN_UP)}
+              >
+                Create one
+              </button>
+            </p>
+          </form>
+        ) : (
+          <form className="auth-form" onSubmit={onSignUpSubmit} noValidate>
+            <h2>Create your account</h2>
+
+            <label htmlFor="signup-fullName">Full Name</label>
+            <input
+              id="signup-fullName"
+              name="fullName"
+              type="text"
+              value={signUpValues.fullName}
+              onChange={onSignUpChange}
+              placeholder="Your full name"
+              autoComplete="name"
+              aria-invalid={Boolean(signUpErrors.fullName)}
+            />
+            {signUpErrors.fullName ? (
+              <p className="field-error">{signUpErrors.fullName}</p>
+            ) : null}
+
+            <label htmlFor="signup-email">Email Address</label>
+            <input
+              id="signup-email"
+              name="email"
+              type="email"
+              value={signUpValues.email}
+              onChange={onSignUpChange}
+              placeholder="you@example.com"
+              autoComplete="email"
+              aria-invalid={Boolean(signUpErrors.email)}
+            />
+            {signUpErrors.email ? (
+              <p className="field-error">{signUpErrors.email}</p>
+            ) : null}
+
+            <label htmlFor="signup-password">Password</label>
+            <input
+              id="signup-password"
+              name="password"
+              type="password"
+              value={signUpValues.password}
+              onChange={onSignUpChange}
+              placeholder="Create a password"
+              autoComplete="new-password"
+              aria-invalid={Boolean(signUpErrors.password)}
+            />
+            {signUpErrors.password ? (
+              <p className="field-error">{signUpErrors.password}</p>
+            ) : (
+              <p className="field-helper">
+                At least 8 characters, 1 uppercase letter, and 1 number.
+              </p>
+            )}
+
+            <label htmlFor="signup-confirmPassword">Confirm Password</label>
+            <input
+              id="signup-confirmPassword"
+              name="confirmPassword"
+              type="password"
+              value={signUpValues.confirmPassword}
+              onChange={onSignUpChange}
+              placeholder="Repeat your password"
+              autoComplete="new-password"
+              aria-invalid={Boolean(signUpErrors.confirmPassword)}
+            />
+            {signUpErrors.confirmPassword ? (
+              <p className="field-error">{signUpErrors.confirmPassword}</p>
+            ) : null}
+
+            <label className="checkbox-label" htmlFor="signup-agree">
+              <input
+                id="signup-agree"
+                name="agree"
+                type="checkbox"
+                checked={signUpValues.agree}
+                onChange={onSignUpChange}
+              />
+              I agree to the Terms of Service and Privacy Policy
+            </label>
+            {signUpErrors.agree ? (
+              <p className="field-error">{signUpErrors.agree}</p>
+            ) : null}
+
+            <button type="submit" className="primary-btn">
+              Create Account
+            </button>
+
+            <p className="switch-copy">
+              Already have an account?{' '}
+              <button
+                className="inline-switch"
+                type="button"
+                onClick={() => setMode(SIGN_IN)}
+              >
+                Sign In
+              </button>
+            </p>
+          </form>
+        )}
       </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    </main>
   )
 }
 

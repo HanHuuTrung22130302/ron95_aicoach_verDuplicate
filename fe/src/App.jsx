@@ -43,6 +43,28 @@ function ProtectedRoute({ children }) {
     return children
 }
 
+function LoginRoute() {
+    const session = readStoredSession()
+
+    if (isSessionValid(session)) {
+        return <Navigate to="/dashboard" replace />
+    }
+
+    clearStoredSession()
+    return <Navigate to="/auth" replace />
+}
+
+function AuthRoute({ onSignInSuccess }) {
+    const session = readStoredSession()
+
+    if (isSessionValid(session)) {
+        return <Navigate to="/dashboard" replace />
+    }
+
+    clearStoredSession()
+    return <AuthPage onSignInSuccess={onSignInSuccess} />
+}
+
 function App() {
     useEffect(() => {
         const session = readStoredSession()
@@ -69,7 +91,8 @@ function App() {
     return (
         <Router>
             <Routes>
-                <Route path="/auth" element={<AuthPage onSignInSuccess={handleAuthSuccess} />} />
+                <Route path="/auth" element={<AuthRoute onSignInSuccess={handleAuthSuccess} />} />
+                <Route path="/login" element={<LoginRoute />} />
                 <Route path="/signup" element={<WebSignUp />} />
 
                 <Route

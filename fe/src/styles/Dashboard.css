@@ -1,0 +1,219 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap');
+
+.dashboard-container {
+  min-height: 100svh;
+  background:
+    radial-gradient(circle at 8% 14%, rgba(122, 241, 252, 0.3), transparent 36%),
+    radial-gradient(circle at 94% 84%, rgba(178, 197, 255, 0.25), transparent 34%),
+    linear-gradient(150deg, #faf8ff 0%, #f2f3fe 50%, #ffffff 100%);
+  padding: 40px 24px;
+  box-sizing: border-box;
+}
+
+.dashboard-header {
+  max-width: 1400px;
+  margin: 0 auto 60px;
+  padding: 40px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(18px);
+  border-radius: 24px;
+  border: 1px solid rgba(195, 198, 214, 0.3);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.dashboard-header h1 {
+  margin: 0;
+  color: #001847;
+  font: 800 42px/1.1 'Manrope', sans-serif;
+}
+
+.header-subtitle {
+  margin: 8px 0 0;
+  color: #424654;
+  font: 500 16px/1.4 'Inter', sans-serif;
+}
+
+.logout-btn {
+  border: 1px solid #0056d2;
+  background: transparent;
+  color: #0056d2;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font: 600 14px/1 'Inter', sans-serif;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.logout-btn:hover {
+  background: rgba(0, 86, 210, 0.05);
+}
+
+.dashboard-grid {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  padding: 0 0;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(18px);
+  border-radius: 24px;
+  padding: 28px;
+  border: 1px solid rgba(195, 198, 214, 0.3);
+  box-shadow: 0 8px 24px rgba(25, 27, 35, 0.06);
+}
+
+.card h2 {
+  margin: 0 0 20px;
+  color: #001847;
+  font: 700 24px/1.2 'Manrope', sans-serif;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: #f2f3fe;
+  border-radius: 16px;
+}
+
+.stat-label {
+  color: #424654;
+  font: 600 12px/1.2 'Inter', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-value {
+  color: #0040a1;
+  font: 800 32px/1 'Manrope', sans-serif;
+}
+
+.goal-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.goal-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background: #f2f3fe;
+  border-radius: 12px;
+  border-left: 4px solid #0056d2;
+}
+
+.goal-title {
+  color: #191b23;
+  font: 500 14px/1.4 'Inter', sans-serif;
+}
+
+.goal-progress {
+  color: #006970;
+  font: 700 13px/1 'Inter', sans-serif;
+  background: rgba(122, 241, 252, 0.15);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.session-item {
+  padding: 20px;
+  background: linear-gradient(135deg, #dae2ff 0%, #f2f3fe 100%);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.session-time {
+  color: #0040a1;
+  font: 600 12px/1.2 'Inter', sans-serif;
+  text-transform: uppercase;
+}
+
+.session-title {
+  color: #001847;
+  font: 700 18px/1.2 'Manrope', sans-serif;
+}
+
+.secondary-btn {
+  border: 0;
+  background: linear-gradient(135deg, #0040a1, #0056d2);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font: 600 14px/1 'Inter', sans-serif;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.secondary-btn:hover {
+  opacity: 0.9;
+}
+
+.action-buttons {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.action-btn {
+  border: 1px solid rgba(0, 86, 210, 0.2);
+  background: transparent;
+  color: #0040a1;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font: 600 14px/1 'Inter', sans-serif;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.action-btn:hover {
+  background: rgba(0, 86, 210, 0.05);
+  border-color: #0056d2;
+}
+
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 20px 16px;
+  }
+
+  .dashboard-header {
+    padding: 24px 16px;
+    margin-bottom: 32px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dashboard-header h1 {
+    font-size: 32px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}

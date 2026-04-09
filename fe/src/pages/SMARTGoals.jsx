@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { callAiApi } from '../utils/aiHelper'
 import '../styles/Dashboard.css'
 import '../styles/SMARTGoals.css'
 
@@ -7,6 +8,13 @@ function SMARTGoals() {
   const navigate = useNavigate()
   const user = JSON.parse(localStorage.getItem('user') || '{}')
   const displayName = user.fullName || 'Marcus Sterling'
+  
+  // Check if user is logged in
+  if (!user || !user.id || !user.accessToken) {
+    navigate('/auth')
+    return null
+  }
+  
   const [goals, setGoals] = useState([
     {
       id: 1,
@@ -31,6 +39,14 @@ function SMARTGoals() {
   ])
 
   const [showForm, setShowForm] = useState(false)
+  const [showAiModal, setShowAiModal] = useState(false)
+  const [aiLoading, setAiLoading] = useState(false)
+  const [aiError, setAiError] = useState('')
+  const [aiSuggestions, setAiSuggestions] = useState([])
+  const [desiredGoalInput, setDesiredGoalInput] = useState('')
+  const [validatingGoal, setValidatingGoal] = useState(null)
+  const [validationResult, setValidationResult] = useState(null)
+  
   const [newGoal, setNewGoal] = useState({
     title: '',
     specific: '',
@@ -67,6 +83,109 @@ function SMARTGoals() {
     setGoals(goals.filter((g) => g.id !== id))
   }
 
+  const handleAiSuggest = async () => {
+    if (!desiredGoalInput.trim()) {
+      setAiError('Please enter what you want to achieve')
+      return
+    }
+
+    // Validate user
+    if (!user || !user.id || !user.accessToken) {
+      setAiError('Please log in to use AI features')
+      setTimeout(() => navigate('/auth'), 2000)
+      return
+    }
+
+    setAiLoading(true)
+    setAiError('')
+    setAiSuggestions([])
+
+    try {
+      const suggestions = await callAiApi(
+        'suggest-goals',
+        user.id,
+        user.accessToken,
+        { desiredGoal: desiredGoalInput },
+        45000 // 45 second timeout for AI
+      )
+
+      // Validate suggestions
+      if (!suggestions) {
+        throw new Error('No suggestions received from AI')
+      }
+
+      const validSuggestions = Array.isArray(suggestions) ? suggestions : [suggestions]
+      
+      // Filter out null/invalid suggestions
+      const filteredSuggestions = validSuggestions.filter(s => s && typeof s === 'object')
+      
+      if (filteredSuggestions.length === 0) {
+        throw new Error('AI returned invalid suggestions. Please try again.')
+      }
+
+      console.log('Valid suggestions:', filteredSuggestions)
+      setAiSuggestions(filteredSuggestions)
+      
+    } catch (err) {
+      setAiError(err.message || 'Failed to get AI suggestions')
+      console.error('AI suggestion error:', err)
+    } finally {
+      setAiLoading(false)
+    }
+  }
+
+  const handleValidateGoal = async (goal) => {
+    // Validate user
+    if (!user || !user.id || !user.accessToken) {
+      alert('Please log in to use AI features')
+      navigate('/auth')
+      return
+    }
+
+    setValidatingGoal(goal.id)
+    setValidationResult(null)
+
+    try {
+      const validation = await callAiApi(
+        'validate-goal',
+        user.id,
+        user.accessToken,
+        {
+          goalTitle: goal.title,
+          targetDate: goal.timebound
+        },
+        45000 // 45 second timeout
+      )
+
+      setValidationResult({ goalId: goal.id, ...validation })
+      
+    } catch (err) {
+      alert(err.message || 'Failed to validate goal')
+      console.error('Validation error:', err)
+    } finally {
+      setValidatingGoal(null)
+    }
+  }
+
+  const handleUseSuggestion = (suggestion) => {
+    if (!suggestion || typeof suggestion !== 'object') {
+      console.error('Invalid suggestion:', suggestion)
+      alert('Invalid suggestion data')
+      return
+    }
+
+    setNewGoal({
+      title: suggestion.title || '',
+      specific: suggestion.specific || '',
+      measurable: suggestion.measurable || '',
+      achievable: suggestion.achievable || '',
+      relevant: suggestion.relevant || '',
+      timebound: suggestion.timeBound || '',
+    })
+    setShowAiModal(false)
+    setShowForm(true)
+  }
+
   return (
     <main className="sanctuary-shell">
       <aside className="sanctuary-sidebar">
@@ -88,6 +207,9 @@ function SMARTGoals() {
           </button>
           <button type="button" className="nav-link" onClick={() => navigate('/action-plan')}>
             Action Plans
+          </button>
+          <button type="button" className="nav-link" onClick={() => navigate('/skills')}>
+            My Skills
           </button>
           <button type="button" className="nav-link" onClick={() => navigate('/profile')}>
             Profile
@@ -156,13 +278,105 @@ function SMARTGoals() {
         <section className="goals-section">
           <div className="goals-header">
             <h2>Your SMART Goals</h2>
-            <button
-              onClick={() => setShowForm(!showForm)}
-              className="primary-btn"
-            >
-              {showForm ? 'Cancel' : '+ Add Goal'}
-            </button>
+            <div className="goals-actions">
+              <button
+                onClick={() => setShowAiModal(true)}
+                className="ai-btn"
+                title="Get AI-powered goal suggestions based on your skills"
+              >
+                🤖 AI Suggest Goals
+              </button>
+              <button
+                onClick={() => setShowForm(!showForm)}
+                className="primary-btn"
+              >
+                {showForm ? 'Cancel' : '+ Add Goal'}
+              </button>
+            </div>
           </div>
+
+          {showAiModal && (
+            <div className="modal-overlay" onClick={() => setShowAiModal(false)}>
+              <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                <div className="modal-header">
+                  <h3>🤖 AI Goal Suggestions</h3>
+                  <button onClick={() => setShowAiModal(false)} className="modal-close">✕</button>
+                </div>
+                
+                <div className="modal-body">
+                  {!aiSuggestions.length ? (
+                    <>
+                      <p>Tell the AI what you want to achieve, and it will suggest SMART goals based on your current skills.</p>
+                      
+                      <div className="form-group">
+                        <label htmlFor="desired-goal">What do you want to achieve?</label>
+                        <textarea
+                          id="desired-goal"
+                          value={desiredGoalInput}
+                          onChange={(e) => setDesiredGoalInput(e.target.value)}
+                          placeholder="E.g., Become a senior developer, Improve my leadership skills, Learn cloud architecture..."
+                          rows="3"
+                        />
+                      </div>
+
+                      {aiError && <p className="error-text">{aiError}</p>}
+
+                      <button 
+                        onClick={handleAiSuggest} 
+                        className="primary-btn"
+                        disabled={aiLoading}
+                      >
+                        {aiLoading ? '🤖 Generating...' : '✨ Generate Suggestions'}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="success-text">✨ AI generated {aiSuggestions.length} goal suggestions for you!</p>
+                      
+                      <div className="ai-suggestions-list">
+                        {aiSuggestions.map((suggestion, index) => {
+                          // Defensive check for null/undefined suggestion
+                          if (!suggestion || typeof suggestion !== 'object') {
+                            console.warn('Invalid suggestion at index', index, suggestion)
+                            return null
+                          }
+
+                          return (
+                            <div key={index} className="ai-suggestion-card">
+                              <h4>{suggestion.title || 'Untitled Goal'}</h4>
+                              <div className="suggestion-details">
+                                <p><strong>Specific:</strong> {suggestion.specific || 'N/A'}</p>
+                                <p><strong>Measurable:</strong> {suggestion.measurable || 'N/A'}</p>
+                                <p><strong>Achievable:</strong> {suggestion.achievable || 'N/A'}</p>
+                                <p><strong>Relevant:</strong> {suggestion.relevant || 'N/A'}</p>
+                                <p><strong>Time-bound:</strong> {suggestion.timeBound || 'N/A'}</p>
+                              </div>
+                              <button 
+                                onClick={() => handleUseSuggestion(suggestion)}
+                                className="primary-btn"
+                              >
+                                Use This Goal
+                              </button>
+                            </div>
+                          )
+                        })}
+                      </div>
+
+                      <button 
+                        onClick={() => {
+                          setAiSuggestions([])
+                          setDesiredGoalInput('')
+                        }}
+                        className="secondary-btn"
+                      >
+                        ← Generate New Suggestions
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {showForm && (
             <form className="goal-form" onSubmit={handleAddGoal}>
@@ -263,13 +477,43 @@ function SMARTGoals() {
                 <div key={goal.id} className="goal-details">
                   <div className="goal-header">
                     <h3>{goal.title}</h3>
-                    <button
-                      onClick={() => handleDeleteGoal(goal.id)}
-                      className="delete-btn"
-                    >
-                      ✕
-                    </button>
+                    <div className="goal-actions">
+                      <button
+                        onClick={() => handleValidateGoal(goal)}
+                        className="validate-btn"
+                        disabled={validatingGoal === goal.id}
+                        title="AI will check if this goal is achievable based on your skills"
+                      >
+                        {validatingGoal === goal.id ? '⏳' : '🤖'} Validate
+                      </button>
+                      <button
+                        onClick={() => handleDeleteGoal(goal.id)}
+                        className="delete-btn"
+                      >
+                        ✕
+                      </button>
+                    </div>
                   </div>
+                  
+                  {validationResult && validationResult.goalId === goal.id && (
+                    <div className={`validation-result ${validationResult.isAchievable ? 'success' : 'warning'}`}>
+                      <h4>🤖 AI Validation Result</h4>
+                      <p><strong>Achievable:</strong> {validationResult.isAchievable ? '✅ Yes' : '⚠️ Needs adjustment'}</p>
+                      <p><strong>Confidence:</strong> {validationResult.confidenceScore}%</p>
+                      <p><strong>Feedback:</strong> {validationResult.feedback}</p>
+                      {validationResult.suggestions && validationResult.suggestions.length > 0 && (
+                        <>
+                          <p><strong>Suggestions:</strong></p>
+                          <ul>
+                            {validationResult.suggestions.map((s, i) => (
+                              <li key={i}>{s}</li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  
                   <div className="goal-details-grid">
                     <div className="detail-item">
                       <span className="detail-label">Specific</span>

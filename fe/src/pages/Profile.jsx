@@ -154,6 +154,9 @@ function Profile() {
           <button type="button" className="nav-link" onClick={() => navigate('/action-plan')}>
             Action Plans
           </button>
+          <button type="button" className="nav-link" onClick={() => navigate('/skills')}>
+            My Skills
+          </button>
           <button type="button" className="nav-link is-active">
             Profile
           </button>

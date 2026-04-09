@@ -4,6 +4,7 @@ import AuthPage from './pages/AuthPage'
 import Dashboard from './pages/Dashboard'
 import SMARTGoals from './pages/SMARTGoals'
 import ActionPlan from './pages/ActionPlan'
+import Skills from './pages/Skills'
 import Profile from './pages/Profile'
 import WebSignUp from './pages/WebSignUp'
 import './index.css'
@@ -118,6 +119,15 @@ function App() {
                     element={
                         <ProtectedRoute>
                             <ActionPlan />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/skills"
+                    element={
+                        <ProtectedRoute>
+                            <Skills />
                         </ProtectedRoute>
                     }
                 />

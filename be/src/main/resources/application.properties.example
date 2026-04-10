@@ -4,7 +4,7 @@ spring.application.name=be
 server.port=${SERVER_PORT:8080}
 
 # MySQL datasource
-spring.datasource.url=${MYSQL_URL:jdbc:mysql://localhost:3306/aicoach?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh}
+spring.datasource.url=${MYSQL_URL:jdbc:mysql://localhost:3309/aicoach?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh}
 spring.datasource.username=${MYSQL_USERNAME:root}
 spring.datasource.password=${MYSQL_PASSWORD:}
 spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
@@ -48,6 +48,10 @@ app.jwt.session-days=${JWT_SESSION_DAYS:7}
 # Resend email settings for password reset OTP
 # IMPORTANT: Get your API key from https://resend.com/api-keys
 app.mail.resend.api-key=${RESEND_API_KEY:your-resend-api-key-here}
+
+# Gemini AI settings
+app.ai.gemini.api-key=${GEMINI_API_KEY:your-gemini-api-key-here}
+app.ai.gemini.models=${GEMINI_MODELS:gemini-2.5-flash,gemini-2.0-flash}
 
 app.mail.from=${MAIL_FROM:AI Coach <onboarding@resend.dev>}
 app.frontend.reset-password-url=${FRONTEND_RESET_PASSWORD_URL:http://localhost:5173/auth}

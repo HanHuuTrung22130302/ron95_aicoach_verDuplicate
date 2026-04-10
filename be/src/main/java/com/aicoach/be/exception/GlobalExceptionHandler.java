@@ -40,24 +40,24 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse("Validation failed", errors));
     }
 
-        @ExceptionHandler({
+    @ExceptionHandler({
             MissingServletRequestParameterException.class,
             MethodArgumentTypeMismatchException.class,
             HttpMessageNotReadableException.class,
             IllegalArgumentException.class
-        })
-        public ResponseEntity<ErrorResponse> handleBadRequest(Exception exception) {
+    })
+    public ResponseEntity<ErrorResponse> handleBadRequest(Exception exception) {
         logger.warn("Bad request: {}", exception.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-            .body(new ErrorResponse(exception.getMessage(), Map.of()));
-        }
+                .body(new ErrorResponse(exception.getMessage(), Map.of()));
+    }
 
-        @ExceptionHandler(IllegalStateException.class)
-        public ResponseEntity<ErrorResponse> handleIllegalState(IllegalStateException exception) {
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalState(IllegalStateException exception) {
         logger.error("Service unavailable: {}", exception.getMessage());
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-            .body(new ErrorResponse(exception.getMessage(), Map.of()));
-        }
+                .body(new ErrorResponse(exception.getMessage(), Map.of()));
+    }
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleNoResourceFound(NoResourceFoundException exception) {

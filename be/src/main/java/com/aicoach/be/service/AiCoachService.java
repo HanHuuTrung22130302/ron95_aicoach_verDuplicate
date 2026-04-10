@@ -34,11 +34,13 @@ public class AiCoachService {
             validateInputs(currentSkills, "Current skills");
             validateInputs(desiredGoal, "Desired goal");
 
-            String systemPrompt = "You are an AI Career Coach. Based on the user's current skills and desired goal, suggest 3-5 SMART goals that are achievable and sustainable. " +
-                    "For each goal, provide: title, specific description, measurable criteria, why it's achievable given their skills, relevance to their career, and realistic timeline. " +
+            String systemPrompt = "You are an AI Career Coach. Based on the user's current skills and desired goal, suggest 3-5 SMART goals that are achievable and sustainable. "
+                    +
+                    "For each goal, provide: title, specific description, measurable criteria, why it's achievable given their skills, relevance to their career, and realistic timeline. "
+                    +
                     "Return ONLY a valid JSON array with this structure: " +
                     "[{\"title\": \"...\", \"specific\": \"...\", \"measurable\": \"...\", \"achievable\": \"...\", \"relevant\": \"...\", \"timeBound\": \"...\", \"targetDate\": \"YYYY-MM-DD\"}]";
-            
+
             String userMessage = String.format("Current skills: %s. Desired goal: %s.", currentSkills, desiredGoal);
 
             return callGeminiApi(systemPrompt, userMessage);
@@ -55,15 +57,17 @@ public class AiCoachService {
             validateInputs(currentSkills, "Current skills");
             validateInputs(goalTitle, "Goal title");
 
-            String systemPrompt = "You are an AI Career Coach. Based on the user's current skills and their SMART goal, suggest 5-8 specific action items to achieve this goal. " +
+            String systemPrompt = "You are an AI Career Coach. Based on the user's current skills and their SMART goal, suggest 5-8 specific action items to achieve this goal. "
+                    +
                     "Each action should be concrete, time-bound, and prioritized. " +
                     "Return ONLY a valid JSON array with this structure: " +
                     "[{\"task\": \"...\", \"priority\": \"HIGH|MEDIUM|LOW\", \"dueDate\": \"YYYY-MM-DD\", \"estimatedHours\": 10}]";
-            
-            String description = (goalDescription != null && !goalDescription.trim().isEmpty()) 
-                    ? goalDescription 
+
+            String description = (goalDescription != null && !goalDescription.trim().isEmpty())
+                    ? goalDescription
                     : "No additional description";
-            String userMessage = String.format("Current skills: %s. Goal: %s - %s.", currentSkills, goalTitle, description);
+            String userMessage = String.format("Current skills: %s. Goal: %s - %s.", currentSkills, goalTitle,
+                    description);
 
             return callGeminiApi(systemPrompt, userMessage);
         } catch (IllegalArgumentException | IllegalStateException e) {
@@ -79,15 +83,17 @@ public class AiCoachService {
             validateInputs(currentSkills, "Current skills");
             validateInputs(goalTitle, "Goal title");
 
-            String systemPrompt = "You are an AI Career Coach. Analyze if the proposed goal is achievable and sustainable given the user's current skills and timeline. " +
+            String systemPrompt = "You are an AI Career Coach. Analyze if the proposed goal is achievable and sustainable given the user's current skills and timeline. "
+                    +
                     "Provide honest feedback and suggestions for adjustment if needed. " +
                     "Return ONLY a valid JSON object with this structure: " +
                     "{\"isAchievable\": true, \"confidenceScore\": 75, \"feedback\": \"...\", \"suggestions\": [\"...\"], \"adjustedTimeline\": \"YYYY-MM-DD\"}";
-            
-            String timeline = (targetDate != null && !targetDate.trim().isEmpty()) 
-                    ? targetDate 
+
+            String timeline = (targetDate != null && !targetDate.trim().isEmpty())
+                    ? targetDate
                     : "No specific timeline";
-            String userMessage = String.format("Current skills: %s. Proposed goal: %s. Target date: %s.", currentSkills, goalTitle, timeline);
+            String userMessage = String.format("Current skills: %s. Proposed goal: %s. Target date: %s.", currentSkills,
+                    goalTitle, timeline);
 
             return callGeminiApi(systemPrompt, userMessage);
         } catch (IllegalArgumentException | IllegalStateException e) {
@@ -102,12 +108,14 @@ public class AiCoachService {
         try {
             validateInputs(currentSkills, "Current skills");
 
-            String systemPrompt = "You are an AI Career Coach. Provide personalized insights and recommendations based on the user's current progress. " +
+            String systemPrompt = "You are an AI Career Coach. Provide personalized insights and recommendations based on the user's current progress. "
+                    +
                     "Be encouraging but realistic. Suggest next steps. " +
                     "Return ONLY a valid JSON object with this structure: " +
                     "{\"summary\": \"...\", \"strengths\": [\"...\"], \"areasToFocus\": [\"...\"], \"nextSteps\": [\"...\"]}";
-            
-            String userMessage = String.format("Current skills: %s. Active goals: %d. Completed goals: %d. Pending actions: %d.", 
+
+            String userMessage = String.format(
+                    "Current skills: %s. Active goals: %d. Completed goals: %d. Pending actions: %d.",
                     currentSkills, activeGoals, completedGoals, pendingActions);
 
             return callGeminiApi(systemPrompt, userMessage);
@@ -131,18 +139,19 @@ public class AiCoachService {
             if (apiKey == null || apiKey.trim().isEmpty()
                     || apiKey.equals("your-api-key-here")
                     || apiKey.equals("your-gemini-api-key-here")) {
-                throw new IllegalStateException("Gemini API key is not configured. Please set GEMINI_API_KEY or app.ai.gemini.api-key.");
+                throw new IllegalStateException(
+                        "Gemini API key is not configured. Please set GEMINI_API_KEY or app.ai.gemini.api-key.");
             }
 
             String fullPrompt = systemPrompt + "\n\n" + userMessage;
-            
+
             // Escape quotes and newlines for JSON
             fullPrompt = fullPrompt.replace("\\", "\\\\")
-                                   .replace("\"", "\\\"")
-                                   .replace("\n", "\\n")
-                                   .replace("\r", "\\r")
-                                   .replace("\t", "\\t");
-            
+                    .replace("\"", "\\\"")
+                    .replace("\n", "\\n")
+                    .replace("\r", "\\r")
+                    .replace("\t", "\\t");
+
             String requestBody = String.format(
                     "{\"contents\": [{\"role\": \"user\", \"parts\": [{\"text\": \"%s\"}]}]}",
                     fullPrompt);
@@ -169,7 +178,8 @@ public class AiCoachService {
                     HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
                     int statusCode = response.statusCode();
 
-                    logger.debug("Gemini API response status for model {} (attempt {}): {}", modelName, attempt, statusCode);
+                    logger.debug("Gemini API response status for model {} (attempt {}): {}", modelName, attempt,
+                            statusCode);
 
                     if (statusCode == 200) {
                         String responseBody = response.body();
@@ -183,7 +193,8 @@ public class AiCoachService {
 
                     if ((statusCode == 429 || statusCode == 503) && attempt < MAX_RETRIES) {
                         long delayMs = INITIAL_RETRY_DELAY_MS * (1L << (attempt - 1));
-                        logger.warn("Gemini API transient error {} on model {}, retrying attempt {}/{} after {} ms", statusCode, modelName, attempt, MAX_RETRIES, delayMs);
+                        logger.warn("Gemini API transient error {} on model {}, retrying attempt {}/{} after {} ms",
+                                statusCode, modelName, attempt, MAX_RETRIES, delayMs);
                         Thread.sleep(delayMs);
                         continue;
                     }
@@ -192,15 +203,19 @@ public class AiCoachService {
                         logger.error("Gemini API bad request on model {}: {}", modelName, response.body());
                         throw new RuntimeException("Invalid request to Gemini API. Please check your input.");
                     } else if (statusCode == 404) {
-                        logger.warn("Gemini model {} is not available for this API/version, trying next model. Body: {}", modelName, response.body());
+                        logger.warn(
+                                "Gemini model {} is not available for this API/version, trying next model. Body: {}",
+                                modelName, response.body());
                         modelNotFoundDetected = true;
                         break;
                     } else if (statusCode == 401 || statusCode == 403) {
                         logger.error("Gemini API authentication error on model {}: {}", modelName, response.body());
                         throw new RuntimeException("Gemini API authentication failed. Please check your API key.");
                     } else if (statusCode == 429 || statusCode == 500 || statusCode == 503) {
-                        logger.warn("Gemini API transient/unavailable error on model {} ({}): {}", modelName, statusCode, response.body());
-                        lastTransientException = new RuntimeException("Gemini API is experiencing high demand. Please try again in a moment.");
+                        logger.warn("Gemini API transient/unavailable error on model {} ({}): {}", modelName,
+                                statusCode, response.body());
+                        lastTransientException = new RuntimeException(
+                                "Gemini API is experiencing high demand. Please try again in a moment.");
                         break;
                     } else {
                         logger.error("Gemini API error on model {} ({}): {}", modelName, statusCode, response.body());
@@ -213,7 +228,8 @@ public class AiCoachService {
                 throw lastTransientException;
             }
             if (modelNotFoundDetected) {
-                throw new RuntimeException("No compatible Gemini model found. Please configure app.ai.gemini.models with supported models for your API key.");
+                throw new RuntimeException(
+                        "No compatible Gemini model found. Please configure app.ai.gemini.models with supported models for your API key.");
             }
             throw new RuntimeException("Gemini API is currently unavailable. Please try again later.");
 
@@ -222,7 +238,8 @@ public class AiCoachService {
             throw new RuntimeException("Request to Gemini API timed out. Please try again.", e);
         } catch (java.io.IOException e) {
             logger.error("Network error calling Gemini API: {}", e.getMessage(), e);
-            throw new RuntimeException("Network error connecting to Gemini API. Please check your internet connection.", e);
+            throw new RuntimeException("Network error connecting to Gemini API. Please check your internet connection.",
+                    e);
         } catch (InterruptedException e) {
             logger.error("Request interrupted: {}", e.getMessage(), e);
             Thread.currentThread().interrupt();
